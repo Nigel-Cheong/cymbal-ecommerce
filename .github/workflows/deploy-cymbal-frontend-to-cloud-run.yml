@@ -6,6 +6,8 @@ on:
       - main # Deploy when pushing to the main branch
 
 env:
+  # Force GitHub Actions to use Node.js 24 to suppress deprecation warnings
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   PROJECT_ID: vibed-with-love
   REGION: asia-southeast1
   SERVICE_NAME: cymbal-boutique-ecommerce
