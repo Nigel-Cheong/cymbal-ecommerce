@@ -172,83 +172,21 @@ export default function App() {
     setAiSearchResults(null);
 
     try {
-      const chatHistory = [];
-      const prompt = `I need a JSON object containing product search criteria from the following user request: '${naturalLanguageQuery}'.
-      Extract the following fields:
-      - 'productType': (string, e.g., 'crash', 'ride', 'hi-hat', 'china', 'splash', 'stack', 'stick', 'mallet', 'accessory', etc. - be specific if possible). If not specified, use null.
-      - 'minPrice': (number or null) - minimum price.
-      - 'maxPrice': (number or null) - maximum price.
-      - 'keywords': (array of strings) - descriptive terms like 'bright', 'dark', 'thin', 'heavy', 'warm', 'fast', 'loud', 'soft', 'complex', 'cutting', 'dry', 'washy', 'articulate', 'affordable', 'expensive', 'professional', 'beginner'.
-      - 'material': (string or null, e.g., 'bronze', 'brass', 'wood', 'plastic').
-
-      If a field is not derivable, set its value to null or an empty array for 'keywords'.
-
-      Example 1: User says "Show me some affordable crash cymbals under $100"
-      Output: {"productType": "crash", "minPrice": null, "maxPrice": 100, "keywords": ["affordable"], "material": null}
-
-      Example 2: User says "I want a bright, professional ride cymbal around $200-$300"
-      Output: {"productType": "ride", "minPrice": 200, "maxPrice": 300, "keywords": ["bright", "professional"], "material": null}
-
-      Example 3: User says "Any wooden drumsticks?"
-      Output: {"productType": "stick", "minPrice": null, "maxPrice": null, "keywords": ["drumsticks"], "material": "wood"}
-
-      Example 4: User says "Just show me everything"
-      Output: {"productType": null, "minPrice": null, "maxPrice": null, "keywords": [], "material": null}
-
-      Ensure all words are in singular noun. eg."dress" instead of "dresses.", "jacket" instead of "jackets.", "shirt" instead of "shirts"
-
-      Now, for the request: '${naturalLanguageQuery}'`;
-
-      chatHistory.push({ role: "user", parts: [{ text: prompt }] });
-
-      const payload = {
-        contents: chatHistory,
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              "productType": { "type": "STRING", "nullable": true },
-              "minPrice": { "type": "NUMBER", "nullable": true },
-              "maxPrice": { "type": "NUMBER", "nullable": true },
-              "keywords": {
-                "type": "ARRAY",
-                "items": { "type": "STRING" }
-              },
-              "material": { "type": "STRING", "nullable": true }
-            },
-            "propertyOrdering": ["productType", "minPrice", "maxPrice", "keywords", "material"]
-          }
-        }
-      };
-
-      const apiKey = process.env.REACT_APP_GEMINI_API_KEY; 
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-
-      const response = await fetch(apiUrl, {
+      const searchApiUrl = process.env.REACT_APP_SEARCH_API_URL || 'https://cymbal-boutique-ecommerce-search-api-909460626108.asia-southeast1.run.app';
+      
+      const response = await fetch(`${searchApiUrl}/parse-search`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ query: naturalLanguageQuery })
       });
 
       if (!response.ok) {
         const errorBody = await response.text();
-        throw new Error(`Gemini API error: ${response.status} ${response.statusText} - ${errorBody}`);
+        throw new Error(`Search API error: ${response.status} ${response.statusText} - ${errorBody}`);
       }
 
-      const result = await response.json();
-      let parsedCriteria = {};
-
-      if (result.candidates && result.candidates.length > 0 &&
-          result.candidates[0].content && result.candidates[0].content.parts &&
-          result.candidates[0].content.parts.length > 0) {
-        const jsonText = result.candidates[0].content.parts[0].text;
-        parsedCriteria = JSON.parse(jsonText);
-        console.log("AI Extracted Criteria:", parsedCriteria);
-      } else {
-        console.warn("Gemini API response structure unexpected:", result);
-        parsedCriteria = { productType: null, minPrice: null, maxPrice: null, keywords: [], material: null };
-      }
+      const parsedCriteria = await response.json();
+      console.log("AI Extracted Criteria (from Backend):", parsedCriteria);
 
       let filtered = allFirestoreProducts;
 
