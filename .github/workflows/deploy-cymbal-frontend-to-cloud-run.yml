@@ -3,8 +3,7 @@ name: Deploy Cymbal Frontend to Cloud Run
 on:
   push:
     branches:
-      - portfolio # Deploy when pushing to the portfolio branch
-      - feature/github-actions-cloud-run-cicd-setup # Also deploy from this branch for testing
+      - main # Deploy when pushing to the main branch
 
 env:
   PROJECT_ID: vibed-with-love
