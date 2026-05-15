@@ -1,0 +1,59 @@
+name: Deploy Cymbal Frontend to Cloud Run
+
+on:
+  push:
+    branches:
+      - portfolio # Deploy when pushing to the portfolio branch
+      - feature/github-actions-cloud-run-cicd-setup # Also deploy from this branch for testing
+
+env:
+  PROJECT_ID: vibed-with-love
+  REGION: us-central1
+  SERVICE_NAME: cymbal-boutique-frontend
+  # Using Artifact Registry format: REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE
+  IMAGE_NAME: us-central1-docker.pkg.dev/vibed-with-love/cymbal-repo/cymbal-boutique-frontend
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for GCP
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+      - name: Build and Push Docker Image
+        run: |
+          docker build \
+            --build-arg REACT_APP_FIREBASE_API_KEY="${{ secrets.REACT_APP_FIREBASE_API_KEY }}" \
+            --build-arg REACT_APP_FIREBASE_AUTH_DOMAIN="${{ secrets.REACT_APP_FIREBASE_AUTH_DOMAIN }}" \
+            --build-arg REACT_APP_FIREBASE_PROJECT_ID="${{ secrets.REACT_APP_FIREBASE_PROJECT_ID }}" \
+            --build-arg REACT_APP_FIREBASE_STORAGE_BUCKET="${{ secrets.REACT_APP_FIREBASE_STORAGE_BUCKET }}" \
+            --build-arg REACT_APP_FIREBASE_MESSAGING_SENDER_ID="${{ secrets.REACT_APP_FIREBASE_MESSAGING_SENDER_ID }}" \
+            --build-arg REACT_APP_FIREBASE_APP_ID="${{ secrets.REACT_APP_FIREBASE_APP_ID }}" \
+            --build-arg REACT_APP_GEMINI_API_KEY="${{ secrets.REACT_APP_GEMINI_API_KEY }}" \
+            --build-arg REACT_APP_MICROSERVICE_URL="${{ secrets.REACT_APP_MICROSERVICE_URL }}" \
+            -t $IMAGE_NAME:$GITHUB_SHA \
+            -t $IMAGE_NAME:latest \
+            .
+          docker push $IMAGE_NAME:$GITHUB_SHA
+          docker push $IMAGE_NAME:latest
+
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE_NAME }}
+          image: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          region: ${{ env.REGION }}
+          flags: --allow-unauthenticated
