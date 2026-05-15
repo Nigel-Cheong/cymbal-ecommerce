@@ -1,4 +1,4 @@
-name: Deploy Cymbal Frontend to Cloud Run
+name: Deploy Cymbal Boutique Ecommerce to Cloud Run
 
 on:
   push:
@@ -7,10 +7,10 @@ on:
 
 env:
   PROJECT_ID: vibed-with-love
-  REGION: us-central1
-  SERVICE_NAME: cymbal-boutique-frontend
+  REGION: asia-southeast1
+  SERVICE_NAME: cymbal-boutique-ecommerce
   # Using Artifact Registry format: REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE
-  IMAGE_NAME: us-central1-docker.pkg.dev/vibed-with-love/cymbal-repo/cymbal-boutique-frontend
+  IMAGE_NAME: asia-southeast1-docker.pkg.dev/vibed-with-love/cymbal-repo/cymbal-boutique-ecommerce
 
 jobs:
   deploy:
@@ -30,7 +30,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for GCP
-        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker asia-southeast1-docker.pkg.dev --quiet
 
       - name: Build and Push Docker Image
         run: |

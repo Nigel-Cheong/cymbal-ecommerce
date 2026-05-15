@@ -1,6 +1,6 @@
-# Cymbal Boutique 🛍️
+# Cymbal Boutique Ecommerce 🛍️
 
-Cymbal Boutique is a modern, AI-powered e-commerce web application. Originally developed as a group project, this repository represents the **Portfolio Deployment Version**, refactored for a production-grade cloud environment using Google Cloud Platform (GCP) and Firebase.
+Cymbal Boutique Ecommerce is a modern, AI-powered e-commerce web application. Originally developed as a group project, this repository represents the **Portfolio Deployment Version**, refactored for a production-grade cloud environment using Google Cloud Platform (GCP) and Firebase.
 
 This project demonstrates a full-stack, serverless cloud architecture with integrated Artificial Intelligence (Google Gemini), robust CI/CD pipelines, and role-based access control.
 
@@ -13,7 +13,7 @@ The application is broken down into three main domains: Frontend, AI Microservic
 ### 1. Frontend (React SPA on Cloud Run)
 * **Framework:** React 18, React Router, Tailwind CSS.
 * **Hosting:** Google Cloud Run. 
-* **Service Name:** `cymbal-boutique-frontend`
+* **Service Name:** `cymbal-boutique-ecommerce`
 * **Containerization:** Uses a multi-stage Docker build. It compiles the static React files using Node.js and serves them using an **NGINX** web server. It listens on port `8080` to comply with Cloud Run requirements.
 * **AI Search Feature:** Users can search using natural language (e.g., *"affordable crash cymbals under $100"*). The frontend directly calls the `gemini-2.5-flash` API to parse the natural language into a structured JSON query, which then filters the local React state.
 
@@ -38,13 +38,13 @@ The application is broken down into three main domains: Frontend, AI Microservic
 This project uses **GitHub Actions** for Continuous Integration and Continuous Deployment (CI/CD). This ensures that every code push automatically builds and deploys the application.
 
 ### The Pipeline Flow (`.github/workflows/deploy-cymbal-frontend-to-cloud-run.yml`)
-1. **Trigger:** A push is made to the `portfolio` branch.
+1. **Trigger:** A push is made to the `main` branch.
 2. **Authentication:** The GitHub runner authenticates with Google Cloud using a dedicated Service Account (`github-actions-deployer`) via a JSON key stored in GitHub Secrets (`GCP_SA_KEY`).
 3. **Docker Build & Secret Injection:** 
    * React requires environment variables at *build-time*, not runtime. 
    * The pipeline reads the Firebase and Gemini API keys from GitHub Secrets and passes them into the `docker build` command using `--build-arg`.
    * The `Dockerfile` maps these args to `ENV` variables, baking them into the compiled JavaScript.
-4. **Artifact Registry:** The compiled Docker image is pushed to GCP Artifact Registry at `us-central1-docker.pkg.dev/vibed-with-love/cymbal-repo/cymbal-boutique-frontend`.
+4. **Artifact Registry:** The compiled Docker image is pushed to GCP Artifact Registry at `asia-southeast1-docker.pkg.dev/vibed-with-love/cymbal-repo/cymbal-boutique-ecommerce`.
 5. **Cloud Run Deploy:** The new image is pulled from the registry and deployed to Cloud Run, automatically routing 100% of traffic to the new revision.
 
 ---
